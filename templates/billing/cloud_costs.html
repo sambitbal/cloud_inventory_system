@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Cloud Costs - Cloud Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Cloud Cost Analysis</h2>
+    <a href="{% url 'billing:tenant_costs' %}" class="btn btn-outline-primary">View Tenant Costs</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Cloud Name</th>
+                        <th>Provider</th>
+                        <th>Region</th>
+                        <th>Tenants</th>
+                        <th>Total Hours</th>
+                        <th>Hourly Rate</th>
+                        <th>Total Cost</th>
+                        <th>Utilization</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in cloud_data %}
+                    <tr>
+                        <td>{{ data.cloud.name }}</td>
+                        <td>{{ data.cloud.provider }}</td>
+                        <td>{{ data.cloud.region }}</td>
+                        <td>{{ data.tenants_count }}</td>
+                        <td>{{ data.total_hours|floatformat:1 }}</td>
+                        <td>${{ data.cloud.hourly_rate }}</td>
+                        <td>${{ data.total_cost|floatformat:2 }}</td>
+                        <td>
+                            {% if data.total_hours > 0 %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-warning">Idle</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No cloud cost data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Total Clouds</h5>
+                <h3>{{ cloud_data|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Total Revenue</h5>
+                <h3>${{ cloud_data|length|add:0 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Active Clouds</h5>
+                <h3>{{ cloud_data|length }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

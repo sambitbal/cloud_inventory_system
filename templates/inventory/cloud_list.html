@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Clouds - Cloud Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Manage Clouds</h2>
+    <a href="{% url 'inventory:cloud_create' %}" class="btn btn-primary">Add New Cloud</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Provider</th>
+                        <th>Region</th>
+                        <th>Resources</th>
+                        <th>Hourly Rate</th>
+                        <th>Tenants</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cloud in clouds %}
+                    <tr>
+                        <td>{{ cloud.name }}</td>
+                        <td>{{ cloud.provider }}</td>
+                        <td>{{ cloud.region }}</td>
+                        <td>
+                            CPU: {{ cloud.total_cpu }}<br>
+                            RAM: {{ cloud.total_ram }}GB<br>
+                            Storage: {{ cloud.total_storage }}GB
+                        </td>
+                        <td>${{ cloud.hourly_rate }}</td>
+                        <td>{{ cloud.tenants.count }}</td>
+                        <td>
+                            <span class="badge bg-{{ cloud.is_active|yesno:'success,danger' }}">
+                                {{ cloud.is_active|yesno:'Active,Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'inventory:tenant_create' %}" class="btn btn-sm btn-outline-primary">Add Tenant</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No clouds found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

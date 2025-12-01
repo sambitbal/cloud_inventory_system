@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Tenants - Cloud Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Available Tenants</h2>
+    <a href="{% url 'booking:create_booking' %}" class="btn btn-primary">Create Booking</a>
+</div>
+
+<div class="row">
+    {% for tenant in tenants %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>{{ tenant.name }}</h5>
+                <small class="text-muted">{{ tenant.cloud.name }} - {{ tenant.cloud.provider }}</small>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <p><strong>CPU:</strong> {{ tenant.allocated_cpu }} cores</p>
+                        <p><strong>RAM:</strong> {{ tenant.allocated_ram }} GB</p>
+                        <p><strong>Storage:</strong> {{ tenant.allocated_storage }} GB</p>
+                    </div>
+                    <div class="col-6">
+                        <p><strong>Hourly Cost:</strong> ${{ tenant.hourly_cost|floatformat:2 }}</p>
+                        <p><strong>Region:</strong> {{ tenant.cloud.region }}</p>
+                        <span class="badge bg-success">Available</span>
+                    </div>
+                </div>
+                <a href="{% url 'booking:create_booking' %}" class="btn btn-primary btn-sm">Book This Tenant</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h4>No Available Tenants</h4>
+            <p>There are currently no available tenants for booking. Please check back later.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

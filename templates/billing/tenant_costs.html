@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Tenant Costs - Cloud Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Tenant Cost Analysis</h2>
+    <a href="{% url 'billing:cloud_costs' %}" class="btn btn-outline-primary">View Cloud Costs</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Tenant Name</th>
+                        <th>Cloud</th>
+                        <th>Resources</th>
+                        <th>Bookings</th>
+                        <th>Total Hours</th>
+                        <th>Hourly Cost</th>
+                        <th>Total Revenue</th>
+                        <th>Efficiency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in tenant_data %}
+                    <tr>
+                        <td>{{ data.tenant.name }}</td>
+                        <td>{{ data.tenant.cloud.name }}</td>
+                        <td>
+                            CPU: {{ data.tenant.allocated_cpu }}<br>
+                            RAM: {{ data.tenant.allocated_ram }}GB<br>
+                            Storage: {{ data.tenant.allocated_storage }}GB
+                        </td>
+                        <td>{{ data.bookings_count }}</td>
+                        <td>{{ data.total_hours|floatformat:1 }}</td>
+                        <td>${{ data.tenant.hourly_cost|floatformat:2 }}</td>
+                        <td>${{ data.total_cost|floatformat:2 }}</td>
+                        <td>
+                            {% if data.total_hours > 100 %}
+                                <span class="badge bg-success">High</span>
+                            {% elif data.total_hours > 50 %}
+                                <span class="badge bg-warning">Medium</span>
+                            {% else %}
+                                <span class="badge bg-danger">Low</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No tenant cost data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

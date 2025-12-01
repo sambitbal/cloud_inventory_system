@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Cloud Inventory{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Dashboard</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5>Total Clouds</h5>
+                <h3>{{ clouds.count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5>Total Tenants</h5>
+                <h3>{{ tenants.count }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5>Available Tenants</h5>
+                <h3>{{ tenants|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        {% if user.is_admin %}
+            <a href="{% url 'inventory:cloud_create' %}" class="btn btn-warning btn-lg w-100">Add Cloud</a>
+        {% else %}
+            <a href="{% url 'booking:create_booking' %}" class="btn btn-warning btn-lg w-100">Book Tenant</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Available Clouds</h5>
+            </div>
+            <div class="card-body">
+                {% for cloud in clouds %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ cloud.name }}</h6>
+                        <small class="text-muted">{{ cloud.provider }} - {{ cloud.region }}</small>
+                        <p class="mb-1">CPU: {{ cloud.total_cpu }} | RAM: {{ cloud.total_ram }}GB | Storage: {{ cloud.total_storage }}GB</p>
+                        <p class="mb-0"><strong>${{ cloud.hourly_rate }}/hour</strong></p>
+                    </div>
+                {% empty %}
+                    <p>No clouds available.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Tenants</h5>
+            </div>
+            <div class="card-body">
+                {% for tenant in tenants|slice:":5" %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <h6>{{ tenant.name }}</h6>
+                        <small class="text-muted">{{ tenant.cloud.name }}</small>
+                        <p class="mb-1">CPU: {{ tenant.allocated_cpu }} | RAM: {{ tenant.allocated_ram }}GB | Storage: {{ tenant.allocated_storage }}GB</p>
+                        <span class="badge bg-{{ tenant.is_available|yesno:'success,danger' }}">
+                            {{ tenant.is_available|yesno:'Available,Occupied' }}
+                        </span>
+                    </div>
+                {% empty %}
+                    <p>No tenants available.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
